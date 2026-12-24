@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>aktMuse クリスマスガチャ</title>
+<meta name="claude:search" content="aktMuseのクリスマス限定くじ引きページ。ボタンを押すと1回だけ割引チケットやディレクションお試し券が当たる。黒と金のプレゼント箱の演出で、当たったチケットのDM文をコピーできる。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: 1列。見出し → 箱 → 結果チケット → 中身と確率 → ルール */
+:root{--bg:#0e0d0b;--panel:#1a1813;--fg:#f6f1e4;--sub:#bdb5a0;--gold:#d9b45a;--line:#4a4130;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:"Zen Kaku Gothic New",sans-serif;line-height:1.7}
+main{max-width:30rem;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+h1{font-family:"Shippori Mincho",serif;font-size:1.75rem;margin:4px 0;color:var(--gold);text-wrap:balance}
+details{margin-top:36px}summary{cursor:pointer;color:var(--gold);font-weight:700;padding:12px;border:1px solid var(--line);border-radius:8px}
+h2{font-size:1rem;margin:36px 0 8px;color:var(--gold)}
+p{margin:6px 0}.sub{color:var(--sub);font-size:.85rem}
+#box{width:180px;height:180px;margin:20px auto;display:block;transform-origin:50% 90%}
+.shake{animation:shake .25s linear 6}
+@keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+button,.btn{display:block;box-sizing:border-box;width:100%;padding:14px;margin-top:10px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:#17130a;font:700 1rem "Zen Kaku Gothic New",sans-serif;text-decoration:none;cursor:pointer}
+.ghost{background:transparent;color:var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+.ticket{border:2px dashed var(--gold);border-radius:12px;background:var(--panel);padding:20px 14px;margin-top:8px}
+.prize{font-family:"Shippori Mincho",serif;font-size:1.6rem;color:var(--gold);line-height:1.4}
+.code{font-family:monospace;font-size:1.1rem;letter-spacing:.1em}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}
+td{border-bottom:1px solid var(--line);padding:8px 2px;vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--gold)}
+td small{display:block;color:var(--sub)}
+ul{text-align:left;font-size:.82rem;color:var(--sub);padding-left:1.2em}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<main>
+<p class="sub">aktMuse ／ MIX・オケ制作・ディレクション</p>
+<h1>クリスマスガチャ</h1>
+<p>AKTサンタからのささやかなプレゼント<br>無料で1人1回、ハズレなし。</p>
+<p class="sub">12/25（金）23:59まで</p>
+
+<svg id="box" viewBox="0 0 180 180" role="img" aria-label="プレゼント箱">
+<rect x="30" y="76" width="120" height="88" rx="6" fill="#1a1813" stroke="#d9b45a" stroke-width="3"/>
+<rect x="22" y="56" width="136" height="28" rx="5" fill="#26221a" stroke="#d9b45a" stroke-width="3"/>
+<rect x="80" y="56" width="20" height="108" fill="#d9b45a"/>
+<path d="M90 56C60 52 44 30 60 22C76 16 88 38 90 56C92 38 104 16 120 22C136 30 120 52 90 56Z" fill="none" stroke="#d9b45a" stroke-width="7" stroke-linejoin="round"/>
+</svg>
+<button id="draw">ガチャを引く</button>
+
+<section id="result" hidden aria-live="polite">
+<div class="ticket">
+<p class="sub">当たったチケット</p>
+<p class="prize" id="name"></p>
+<p id="cond" class="sub"></p>
+<p class="code" id="code"></p>
+<p class="sub" id="when"></p>
+</div>
+<p>依頼フォームの「コード入力欄」に、このコードを入力してください。入力したご依頼にチケットが適用されます。</p>
+<button id="copy">コードをコピー</button>
+<a class="btn" id="fmix" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLScTRiaQRhvvXBydsAjnrYt06XJ6iLOIxYHcv-Tl2PQ7Ug-2Qg/viewform?usp=header">MIX・ディレクションを依頼する</a>
+<a class="btn" id="foke" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/e/1FAIpQLSePkifNfOH-ddLRqkdMPFXI2CByxHOz8JsgF7CjUToFrKycwA/viewform?usp=header">オケ制作を依頼する</a>
+<a class="btn ghost" id="share" target="_blank" rel="noopener">結果をXに投稿する</a>
+</section>
+
+<details>
+<summary>ガチャの中身と当選確率</summary>
+<table id="list"></table>
+</details>
+
+<h2>ご利用ルール</h2>
+<ul>
+<li>コードはご依頼時に依頼フォームへ入力してください。</li>
+<li>抽選はお一人様1回です。2回目以降の結果は無効です。</li>
+<li>チケットは2027年1月31日（日）までのご依頼に使えます。</li>
+<li>1回のご依頼につき1枚まで。セット割などほかの割引とは併用できません（どちらかをお選びください）。</li>
+<li>オケ制作のMIXセット割引とは、どちらか一方をお選びいただけます。</li>
+<li>譲渡・換金はできません。</li>
+<li>特急料金などのオプションは割引の対象外です。</li>
+<li>制作枠が埋まった場合は、納期をご相談します。</li>
+</ul>
+</main>
+<script>
+var SHARE_URL = ""; // 公開URLを入れると、X投稿にリンクが付きます
+var END = new Date("2026-12-25T23:59:59+09:00");
+var PRIZES = [
+ ["全サービス半額チケット", "割引上限10,000円", 1],
+ ["全サービス25%OFFチケット", "割引上限5,000円", 3],
+ ["MIX 3,000円割引", "6,000円以上のご依頼で利用可", 12],
+ ["オケ制作 3,000円割引", "6,000円以上のご依頼で利用可", 12],
+ ["ディレクションお試し無料券", "30分・日程調整制", 12],
+ ["ディレクション 1,000円割引", "3,300円以上のご依頼で利用可", 10],
+ ["全サービス500円割引", "金額の条件なし", 50]
+];
+var KEY = "aktmuse_xmas2026";
+function $(id){return document.getElementById(id)}
+PRIZES.forEach(function(p){
+  var tr=$("list").insertRow(); var a=tr.insertCell(); a.textContent=p[0];
+  var s=document.createElement("small"); s.textContent=p[1]; a.appendChild(s);
+  tr.insertCell().textContent=p[2]+"%";
+});
+function pick(){
+  var r=Math.random()*100, sum=0;
+  for(var i=0;i<PRIZES.length;i++){sum+=PRIZES[i][2]; if(r<sum) return i}
+  return PRIZES.length-1;
+}
+function show(d){
+  var p=PRIZES[d.i]; if(!p) return;
+  $("name").textContent=p[0]; $("cond").textContent=p[1];
+  $("code").textContent=d.code; $("when").textContent="抽選日時 "+d.at;
+  var text="aktMuseのクリスマスガチャで「"+p[0]+"」が当たりました🎄\n#aktMuseガチャ";
+  var url=SHARE_URL || (/github\.io$/.test(location.hostname) ? location.href : "");
+  $("share").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(text)+(url?"&url="+encodeURIComponent(url):"");
+  $("fmix").hidden=d.i===3;
+  $("foke").hidden=[2,4,5].indexOf(d.i)>=0;
+  $("result").hidden=false;
+  $("draw").disabled=true; $("draw").textContent="抽選済みです";
+}
+var saved=null;
+try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(saved) show(saved);
+else if(Date.now()>END){$("draw").disabled=true; $("draw").textContent="受付は終了しました"}
+$("draw").onclick=function(){
+  if(Date.now()>END){this.disabled=true; this.textContent="受付は終了しました"; return}
+  this.disabled=true; $("box").classList.add("shake");
+  var i=pick();
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c="";
+  for(var k=0;k<6;k++) c+=chars[Math.floor(Math.random()*chars.length)];
+  var d={i:i, code:"XM26-"+c, at:new Date().toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})};
+  try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+  setTimeout(function(){show(d); $("result").scrollIntoView({behavior:"smooth"})},1500);
+};
+$("copy").onclick=function(){
+  var b=this, t=$("code");
+  function fallback(){var r=document.createRange(); r.selectNodeContents(t); var g=getSelection(); g.removeAllRanges(); g.addRange(r); b.textContent="コードを長押ししてコピーしてください"}
+  try{navigator.clipboard.writeText(t.textContent).then(function(){b.textContent="コピーしました"},fallback)}catch(e){fallback()}
+};
+</script>
+</html>
